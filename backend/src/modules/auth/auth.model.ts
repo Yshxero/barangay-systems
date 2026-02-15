@@ -4,7 +4,6 @@ export interface Auth extends Document {
     username: string;
     email: string;
     password: string;
-    confirmPassword: string;
 }
 
 const authSchema = new Schema<Auth>({
@@ -20,12 +19,11 @@ const authSchema = new Schema<Auth>({
     },
     password: {
         type: String,
-        required: true
-    },
-    confirmPassword: {
-        type: String,
-        required: true
+        required: true,
+        select: false
     }
-});
+},
+    { timestamps: true }
+);
 
 export const AuthModel = mongoose.models.Auth || model<Auth>("Auth", authSchema);

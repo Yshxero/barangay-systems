@@ -1,0 +1,27 @@
+import winston from "winston";
+
+const { combine, timestamp, printf, colorize, errors, json } = winston.format;
+
+const devFormat = combine(
+    colorize(),
+    timestamp(),
+    errors({ stack: true }),
+    printf(({ level, message, timestamp, stack }) => {
+        return stack
+            ? `[${timestamp}] ${level}: ${message}\n${stack}`
+            : `[${timestamp}] ${level}: ${message}`;
+    })
+);
+
+const prodFormat = combine(
+    timestamp(),
+    errors({ stack: true }),
+    json()
+);
+
+export const logger = winston.createLogger({
+    level: process.env.NODE_ENV === "production" ? "info" : "debug",
+    format: process.env.NODE_ENV === "production" ? prodFormat : devFormat,
+    transports: [new winston.transports.Console()],
+});
+
